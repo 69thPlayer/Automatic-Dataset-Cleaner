@@ -1,0 +1,265 @@
+Project Generation Prompt: Automated Dataset Cleaner & Visualizer
+Project Overview
+Build a professional full-stack web application that automatically cleans messy datasets and generates Power BI-quality interactive visualizations. The app should handle real-world data issues (wrong delimiters, merged columns, missing values, duplicates, outliers) with an intuitive UI and intelligent backend processing.
+
+Tech Stack
+Frontend
+
+React 18 + TypeScript + Vite
+TailwindCSS for styling
+shadcn/ui for components
+Plotly.js for interactive visualizations
+AG Grid or TanStack Table for data display
+react-dropzone for file uploads
+Axios for API calls
+
+Backend
+
+FastAPI (Python 3.10+)
+Pandas + NumPy for data processing
+Scikit-learn (Isolation Forest for outliers only)
+fuzzywuzzy for categorical matching
+chardet for encoding detection
+openpyxl for Excel support
+
+Setup
+
+Standard npm/pip install process
+No special deployment requirements
+Portable across devices
+
+
+Core Features
+1. Upload & Auto-Detection
+
+Drag-and-drop file upload (CSV, Excel, TSV, TXT)
+Auto-detect: delimiter, encoding, headers, data types, column issues
+Show file preview (first 20 rows)
+Display data quality score (0-100) with issue breakdown:
+
+Missing values count
+Duplicate rows
+Detected outliers
+Merged columns (e.g., "nitesh:vishwakarma" or "21Mumbai")
+Inconsistent column counts
+
+
+
+2. Structural Fixing
+
+Delimiter problems: Convert mixed delimiters to standard CSV
+Merged columns: Detect and split patterns like:
+
+CamelCase: "JohnDoe" → "John", "Doe"
+Number+Text: "21Mumbai" → "21", "Mumbai"
+Delimiter-based: "first:last" → "first", "last"
+
+
+Inconsistent columns: Pad missing columns or drop extras
+Live preview of fixes before applying
+
+3. Data Cleaning
+
+Missing values: Drop, fill with mean/median/mode/custom value, forward-fill
+Duplicates: Remove based on all or specific columns
+Outliers: Detect using IQR/Z-score/Isolation Forest, then remove/cap/flag
+Data types: Auto-convert text to numbers, parse dates, fix booleans
+Text cleaning: Trim spaces, standardize case, remove special characters
+Categorical standardization: Use fuzzy matching to group similar values ("USA", "US" → "USA")
+
+4. Manual Transformations
+
+Add/remove/rename columns
+Create calculated columns with formulas
+Filter and sort data
+Edit individual cells
+Column reordering (drag-and-drop)
+
+5. Professional Visualizations
+
+Auto-suggest charts based on data types:
+
+Numeric → Histogram, Box plot
+Categorical → Bar, Pie chart
+Numeric vs Categorical → Grouped bar chart
+Two numeric → Scatter plot
+Date vs Numeric → Time series
+Multiple numeric → Correlation heatmap
+
+
+Custom chart builder: Choose type, select columns, configure styling
+Interactive features: Zoom, pan, hover tooltips, click-to-filter
+Chart types: Bar, Line, Scatter, Pie, Histogram, Box, Heatmap, Waterfall, Funnel
+Dashboard layout: Drag-and-drop multiple charts, resize, arrange in grid
+
+6. Reporting & Export
+
+Change tracking: Show before/after comparison, log all operations
+Export cleaned data: CSV, Excel, JSON, Parquet
+Export reports: PDF/HTML with statistics and visualizations
+Save pipelines: Save cleaning steps as reusable template
+Apply pipeline: Use saved pipeline on new datasets
+
+
+UI/UX Design
+Design Principles
+
+Modern & Clean: Inspired by Notion/Linear - lots of whitespace, card-based layouts
+Colors: Primary indigo (#4F46E5), success green, warning amber, neutral slate grays
+Typography: Inter font, clear hierarchy
+Layout: Max 1400px width, centered, generous padding
+Feedback: Loading states, progress bars, success/error toasts
+
+Key Pages
+1. Upload Page
+
+Large dropzone with hover effects
+File info display on upload
+Auto-navigate to analysis
+
+2. Analysis Page
+
+Top: File metadata card
+Middle: 3-column grid:
+
+Structure Detection (delimiter, encoding, columns)
+Data Quality Score (circular progress, color-coded)
+Issues Found (grouped list with counts)
+
+
+Bottom: Preview table (20 rows, scrollable, highlight issues)
+
+3. Structural Fix Page
+
+Left sidebar: Issue list (clickable)
+Main area: Fix interface with live preview
+
+Show before/after side-by-side
+Pattern detection for merged columns with options
+
+
+Bottom: "Apply all fixes" button
+
+4. Cleaning Page
+
+Left: Accordion menu of cleaning operations (missing values, duplicates, outliers, etc.)
+Right: Live data preview with before/after toggle
+Highlight changed cells in green
+Show operation counter and undo button
+
+5. Manual Operations Page
+
+Top: Search/filter toolbar
+Main: Full-featured data grid (sortable, editable, resizable columns)
+Left sidebar: Column manager (reorder, hide, delete)
+Right sidebar: Column statistics
+
+6. Visualization Page
+
+Top: Horizontal scroll of suggested charts
+Main: Dashboard grid (drag-drop, resize charts)
+Right sidebar: Custom chart builder
+Each chart has settings, download, maximize, delete icons
+
+7. Export Page
+
+Three columns: Export data, Generate report, Save pipeline
+Large buttons with format icons
+Options for each export type
+
+
+Backend API Design
+Key Endpoints
+POST /api/upload - Accept file, return file_id + metadata
+POST /api/analyze - Detect structure, issues, return analysis object
+POST /api/fix-structure - Apply delimiter/column fixes
+POST /api/clean - Apply cleaning operations (missing, duplicates, outliers)
+POST /api/transform - Manual transformations
+POST /api/visualize/suggest - Return chart suggestions
+POST /api/visualize/generate - Generate Plotly JSON for chart
+GET /api/preview/{file_id} - Paginated data preview
+POST /api/export - Export in chosen format
+POST /api/report - Generate PDF/HTML report
+POST /api/pipeline/save - Save cleaning steps
+POST /api/pipeline/apply - Apply saved pipeline
+Core Algorithms
+Delimiter Detection:
+
+Try [',', ';', '|', ':', '\t', ' '] on first 100 rows
+Score each by: consistent column count, no empty columns, reasonable distribution
+Return highest scoring delimiter
+
+Merged Column Detection:
+
+Regex patterns: \d+[A-Za-z]+ for number+text, [a-z]+[A-Z] for CamelCase
+Check if >50% of values match pattern
+Show split preview before applying
+
+Outlier Detection:
+
+IQR method: Q3 + 1.5IQR and Q1 - 1.5IQR bounds
+Z-score: Values >3 standard deviations
+Isolation Forest: Scikit-learn for complex cases
+
+Data Quality Score:
+
+Completeness: % non-null values (40% weight)
+Validity: % values in expected format/range (30% weight)
+Consistency: % standardized values (20% weight)
+Uniqueness: % unique for ID columns (10% weight)
+
+Chart Suggestions:
+
+Analyze column types
+Single numeric → Histogram
+Categorical + Numeric → Bar chart
+Two numeric → Scatter
+Date + Numeric → Line chart (time series)
+3+ numeric → Correlation heatmap
+
+
+Implementation Guidelines
+Frontend
+
+Use React Context for global state (uploaded file, cleaning history)
+Modular components (UploadZone, DataPreview, ChartBuilder, etc.)
+API calls in separate service layer
+Loading states for all async operations
+Toast notifications for success/errors
+Responsive grid layouts with CSS Grid/Flexbox
+
+Backend
+
+Modular structure: modules/detection.py, modules/cleaning.py, modules/visualization.py
+Store uploaded files temporarily in /tmp or uploads/ folder
+Use Pandas for all data operations
+Return consistent JSON responses: {success: bool, data: any, error: string}
+Add CORS middleware for frontend communication
+Validate file types and sizes
+
+Visualization
+
+Generate Plotly JSON on backend, render on frontend
+Include professional styling: colors, fonts, hover templates
+Make all charts interactive: zoom, pan, hover tooltips
+Add annotations for insights (max, min, trends)
+Support dark mode toggle
+
+Performance
+
+Chunk large files (work on samples for preview, apply to full dataset)
+Paginate data preview (20-50 rows at a time)
+Show progress bars for long operations
+Enable/disable operations based on data size
+
+
+Success Criteria
+
+Handles messy real-world datasets with structural issues
+Intuitive 5-step workflow: Upload → Analyze → Fix → Clean → Visualize → Export
+Professional UI that feels polished and modern
+Interactive charts that match Power BI quality
+Fast response times (<2s for most operations)
+Clear feedback and error messages
+Complete audit trail of all changes
+Easy setup: npm install && pip install -r requirements.txt && npm run dev
